@@ -1,0 +1,41 @@
+# ============================================
+# 智链实习平台 - Render Blueprint 部署配置
+# ============================================
+
+services:
+  # ---- 后端 API + 前端静态文件 ----
+  - type: web
+    name: zhilian-api
+    env: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: PORT
+        value: 3001
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      # ↓ 数据库连接 — 部署后在 Render Dashboard 中填入实际值
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "3306"
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        value: zhilian
+        sync: false
+      # ↓ AI 服务配置（可选，用到时再填）
+      - key: AI_PROVIDER
+        sync: false
+      - key: AI_API_URL
+        sync: false
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_MODEL
+        sync: false
