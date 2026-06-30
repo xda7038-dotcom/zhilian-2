@@ -8,9 +8,9 @@
 
 const ApiConfig = {
   // ---- 后端接口地址 ----
-  // 生产/联调：'/api/v1'（相对路径，前后端同域部署）
-  // 本地Mock：''（切回空字符串，数据走 localStorage，无需后端）
-  BASE_URL: '/api/v1',
+  // ''  = Mock模式（数据走 localStorage，无需后端，当前后端接口未完善）
+  // '/api/v1' = 真实API模式（后端接口完善后再切换）
+  BASE_URL: '',
 
   // ---- 请求超时（毫秒）----
   TIMEOUT: 15000,
