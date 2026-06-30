@@ -1021,7 +1021,107 @@ const StudentPortal = {
   openJob(id) { App.toast('岗位详情功能开发中','info'); },
   applyJob(id) { App.toast('申请已提交，等待校方审批','success'); },
   triggerMatch() { App.toast('AI重新匹配中，请稍候...','info'); },
-  
+
+  showSalaryTrend(jobTitle) {
+    const trend = DB.student.salaryTrends[jobTitle];
+    if (!trend) {
+      App.toast('该岗位薪资数据暂未收录', 'info');
+      return;
+    }
+
+    let el = document.getElementById('salaryTrendModal');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'salaryTrendModal';
+      document.body.appendChild(el);
+    }
+
+    el.innerHTML = `
+      <div style="position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:3000;display:flex;align-items:center;justify-content:center" onclick="if(event.target===this)StudentPortal.closeSalaryTrend()">
+        <div class="salary-trend-modal" style="background:white;border-radius:16px;width:680px;max-height:80vh;overflow:auto;padding:32px;box-shadow:0 20px 60px rgba(0,0,0,.15)">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+            <div>
+              <div style="font-size:20px;font-weight:700;color:var(--gray-800)">📈 ${jobTitle} 全国薪资趋势</div>
+              <div style="font-size:13px;color:var(--gray-500);margin-top:4px">数据来源：AI全网搜索聚合 · 更新至 2026Q2</div>
+            </div>
+            <button class="btn btn-ghost" onclick="StudentPortal.closeSalaryTrend()" style="font-size:20px">×</button>
+          </div>
+
+          <!-- 趋势折线图 -->
+          <div class="card" style="margin-bottom:20px;padding:20px">
+            <div style="font-size:14px;font-weight:600;margin-bottom:12px">📊 日薪趋势（元/天）</div>
+            <canvas id="salaryTrendChart" style="width:100%;height:240px"></canvas>
+          </div>
+
+          <!-- 城市薪资对比 -->
+          <div class="card" style="padding:20px">
+            <div style="font-size:14px;font-weight:600;margin-bottom:16px">🏙️ 各城市平均日薪对比</div>
+            <div style="display:grid;gap:12px">
+              ${trend.cities.map(c => `
+                <div style="display:flex;align-items:center;justify-content:space-between">
+                  <span style="font-size:13px;font-weight:500">${c.city}</span>
+                  <div style="display:flex;align-items:center;gap:12px">
+                    <div class="progress-bar" style="width:180px">
+                      <div class="progress-fill" style="width:${Math.round(c.avg / 4)}%;background:var(--stu-500)"></div>
+                    </div>
+                    <span style="font-size:13px;font-weight:600;color:var(--stu-600)">${c.avg}元/天</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div style="margin-top:16px;text-align:center;font-size:12px;color:var(--gray-400)">
+            ℹ️ 以上数据由AI引擎基于全网招聘信息聚合分析，仅供参考
+          </div>
+        </div>
+      </div>
+    `;
+
+    // 绘制趋势折线图
+    App.loadChartJS(() => {
+      const ctx = document.getElementById('salaryTrendChart');
+      if (!ctx) return;
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: trend.national.labels,
+          datasets: [{
+            label: '全国平均日薪',
+            data: trend.national.data,
+            borderColor: '#3370F4',
+            backgroundColor: 'rgba(51,112,244,0.08)',
+            fill: true,
+            tension: 0.4,
+            pointRadius: 5,
+            pointBackgroundColor: '#3370F4',
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => `${ctx.parsed.y} 元/天`,
+              },
+            },
+          },
+          scales: {
+            y: { title: { display: true, text: '元/天' }, beginAtZero: false, min: 100 },
+            x: { title: { display: true, text: '季度' } },
+          },
+        },
+      });
+    });
+  },
+
+  closeSalaryTrend() {
+    const el = document.getElementById('salaryTrendModal');
+    if (el) el.innerHTML = '';
+  },
+
   sortRecommendations(sortType) {
     this.currentSort = sortType;
     const jobs = DB.student.recommendations;
